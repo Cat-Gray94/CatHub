@@ -2007,7 +2007,7 @@ end)
 			}
 
 			for _, v in pairs(workspace:GetChildren()) do
-				local isStandardEntity = v:IsA("Model") and (v.Name == "RushMoving" or v.Name == "AmbushMoving" or v.Name == "Eyes" or v.Name == "Halt" or v.Name == "FigureRig" or v.Name == "Glitch" or v.Name == "A60" or v.Name == "A90" or v.Name == "A120" or v.Name == "BashMoving" or v.Name == "Scribbles" or v.Name == "DronesStampede" or v.Name == "BackdoorRush" or v.Name == "BackdoorLookman" or v.Name == "SallyLingering" or v.Name == "TellerRig")
+				local isStandardEntity = v:IsA("Model") and (v.Name == "RushMoving" or v.Name == "AmbushMoving" or v.Name == "Eyes" or v.Name == "Halt" or v.Name == "FigureRig" or v.Name == "Glitch" or v.Name == "A60" or v.Name == "A90" or v.Name == "A120" or v.Name == "BashMoving" or v.Name == "Scribbles" or v.Name == "DronesStampede" or v.Name == "BackdoorRush" or v.Name == "BackdoorLookman" or v.Name == "SallyLingering" or v.Name == "TellerRig" or v.Name == "Alma")
 
 				if isStandardEntity then
 					if not notifiedEntities[v] then
