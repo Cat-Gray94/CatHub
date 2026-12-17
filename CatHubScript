@@ -1905,7 +1905,7 @@ end)
         Scribbles = "Scribbles",
         Alma = "Alma",
         Groundskeeper = "Groundskeeper",
-        Creak = "Creak"
+        Creak = "Creak",
         LiveEntityBramble = "Bramble"
     }
 
