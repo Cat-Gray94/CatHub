@@ -1885,21 +1885,26 @@ end)
     local rootPart = char and char:FindFirstChild("HumanoidRootPart")
 
     local validEntities = {
-        RushMoving = "Rush",
-        AmbushMoving = "Ambush",
         BackdoorRush = "Blitz",
         BackdoorLookman = "Lookman",
+        DronesStampede = "Drones Stampede",
         SallyLingering = "Sally",
         TellerRig = "Teller",
         FigureRig = "Figure",
-        FigureSetup = "Figure",
         BashMoving = "Bash",
+        GiggleCeiling = "Giggle",
+        JeffTheKiller = "Jeff The Killer",
+        MonumentEntity = "Monument",
+        SurgeSpawn = "Surge",
         Eyes = "Eyes",
         Halt = "Halt",
+        Glitch = "Glitch",
         A60 = "A60",
+        A90 = "A90",
         A120 = "A120",
         Scribbles = "Scribbles",
-        DronesStampede = "Drones Stampede",
+        Alma = "Alma",
+        Groundskeeper = "Groundskeeper",
         Creak = "Creak"
     }
 
