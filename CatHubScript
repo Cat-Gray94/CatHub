@@ -2003,11 +2003,15 @@ end)
 				SallyLingering = "Sally",
 				TellerRig = "Teller",
                 FigureRig = "Figure",
-                BashMoving = "Bash"
+                BashMoving = "Bash",
+                GiggleCeiling = "Giggle",
+                JeffTheKiller = "Jeff The Killer",
+                MonumentEntity = "Monument",
+                SurgeSpawn = "Surge"
 			}
 
 			for _, v in pairs(workspace:GetChildren()) do
-				local isStandardEntity = v:IsA("Model") and (v.Name == "RushMoving" or v.Name == "AmbushMoving" or v.Name == "Eyes" or v.Name == "Halt" or v.Name == "FigureRig" or v.Name == "Glitch" or v.Name == "A60" or v.Name == "A90" or v.Name == "A120" or v.Name == "BashMoving" or v.Name == "Scribbles" or v.Name == "DronesStampede" or v.Name == "BackdoorRush" or v.Name == "BackdoorLookman" or v.Name == "SallyLingering" or v.Name == "TellerRig" or v.Name == "Alma")
+				local isStandardEntity = v:IsA("Model") and (v.Name == "RushMoving" or v.Name == "AmbushMoving" or v.Name == "Eyes" or v.Name == "Halt" or v.Name == "FigureRig" or v.Name == "Glitch" or v.Name == "A60" or v.Name == "A90" or v.Name == "A120" or v.Name == "BashMoving" or v.Name == "Scribbles" or v.Name == "DronesStampede" or v.Name == "BackdoorRush" or v.Name == "BackdoorLookman" or v.Name == "SallyLingering" or v.Name == "TellerRig" or v.Name == "Alma" or v.Name == "GiggleCeiling" or v.Name == "JeffTheKiller" or v.Name == "MonumentEntity" or v.Name == "Groundskeeper" or v.Name == "SurgeSpawn")
 
 				if isStandardEntity then
 					if not notifiedEntities[v] then
