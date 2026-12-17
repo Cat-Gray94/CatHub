@@ -1879,59 +1879,53 @@ end)
 		end
 	end)
 
-        -- Entity ESP Atualizado (FigureRig com MeshParts em vermelho e texto "Figure")
+    -- ESP de entidades V2
     pcall(function()
-        local char = LocalPlayer.Character
-        local rootPart = char and char:FindFirstChild("HumanoidRootPart")
-        
-        local customNames = {
-            RushMoving = "Rush",
-            AmbushMoving = "Ambush",
-            BackdoorRush = "Blitz",
-            BackdoorLookman = "Lookman",
-            SallyLingering = "Sally",
-            TellerRig = "Teller",
-            FigureRig = "Figure",
-            BashMoving = "Bash"
-        }
+    local char = LocalPlayer.Character
+    local rootPart = char and char:FindFirstChild("HumanoidRootPart")
 
-        for _, v in ipairs(workspace:GetChildren()) do
-            local isStandardEntity = v:IsA("Model") and (v.Name == "RushMoving" or v.Name == "AmbushMoving" or v.Name == "Eyes" or v.Name == "Halt" or v.Name == "A60" or v.Name == "A120" or v.Name == "BashMoving" or v.Name == "Scribbles" or v.Name == "DronesStampede" or v.Name == "BackdoorRush" or v.Name == "BackdoorLookman" or v.Name == "SallyLingering" or v.Name == "TellerRig")
-            local isFigure = v:IsA("Model") and (v.Name == "FigureRig" or v.Name == "FigureSetup" or v.Name:lower():find("figure"))
+    local validEntities = {
+        RushMoving = "Rush",
+        AmbushMoving = "Ambush",
+        BackdoorRush = "Blitz",
+        BackdoorLookman = "Lookman",
+        SallyLingering = "Sally",
+        TellerRig = "Teller",
+        FigureRig = "Figure",
+        FigureSetup = "Figure",
+        BashMoving = "Bash",
+        Eyes = "Eyes",
+        Halt = "Halt",
+        A60 = "A60",
+        A120 = "A120",
+        Scribbles = "Scribbles",
+        DronesStampede = "Drones Stampede",
+        Creak = "Creak"
+    }
 
-            if isStandardEntity or isFigure then
+    -- Procura em TODO o workspace (salas, pastas, submodelos)
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("Model") then
+            local isFigure = (v.Name == "FigureRig" or v.Name == "FigureSetup" or v.Name:lower():find("figure") ~= nil)
+            local displayName = isFigure and "Figure" or validEntities[v.Name]
+
+            if displayName then
                 local part = v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart")
                 if part then
                     if settings.EntityESP then
-                        -- Se for o Figure, pinta TODOS os MeshParts em vermelho
-                        if isFigure then
-                            for _, desc in ipairs(v:GetDescendants()) do
-                                if desc:IsA("MeshPart") and not desc:FindFirstChild("CatFigureHighlight") then
-                                    local subHl = Instance.new("Highlight")
-                                    subHl.Name = "CatFigureHighlight"
-                                    subHl.FillColor = Color3.fromRGB(255, 50, 50)
-                                    subHl.FillTransparency = 0.4
-                                    subHl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                                    subHl.OutlineTransparency = 0
-                                    subHl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                                    subHl.Adornee = desc
-                                    subHl.Parent = desc
-                                end
-                            end
-                        else
-                            -- Entidades normais
-                            if not v:FindFirstChild("CatEntityHighlight") then
-                                local hl = Instance.new("Highlight")
-                                hl.Name = "CatEntityHighlight"
-                                hl.FillColor = Color3.fromRGB(255, 50, 50)
-                                hl.FillTransparency = 0.4
-                                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                                hl.Adornee = v
-                                hl.Parent = v
-                            end
+                        -- Um único Highlight no Model ilumina todas as MeshParts internas
+                        if not v:FindFirstChild("CatEntityHighlight") then
+                            local hl = Instance.new("Highlight")
+                            hl.Name = "CatEntityHighlight"
+                            hl.FillColor = Color3.fromRGB(255, 50, 50)
+                            hl.FillTransparency = 0.4
+                            hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                            hl.OutlineTransparency = 0
+                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                            hl.Adornee = v
+                            hl.Parent = v
                         end
-                        
+
                         local bg = v:FindFirstChild("CatEntityESP")
                         if not bg then
                             bg = Instance.new("BillboardGui")
@@ -1952,27 +1946,23 @@ end)
                             lbl.TextSize = 13
                             lbl.Parent = bg
                         end
-                        
+
                         local lbl = bg:FindFirstChild("DistLabel")
                         if lbl then
                             local dist = rootPart and math.floor((rootPart.Position - part.Position).Magnitude) or 0
-                            local displayName = isFigure and "Figure" or (customNames[v.Name] or v.Name)
                             lbl.Text = displayName .. " [" .. dist .. "]"
                         end
                     else
                         -- Limpeza ao desativar
                         if v:FindFirstChild("CatEntityHighlight") then v.CatEntityHighlight:Destroy() end
-                        if v:FindFirstChild("CatEntityESP") then v:FindFirstChild("CatEntityESP"):Destroy() end
-                        for _, desc in ipairs(v:GetDescendants()) do
-                            if desc.Name == "CatFigureHighlight" then desc:Destroy() end
-                        end
+                        if v:FindFirstChild("CatEntityESP") then v.CatEntityESP:Destroy() end
                     end
                 end
             end
         end
-    end)
-
-
+    end
+end)
+    
 		-- 10. Bypass Screech, A90 & Eyes
 	pcall(function()
 		if settings.BypassScreech then
@@ -2017,7 +2007,8 @@ end)
             A120 = "A120",
             Scribbles = "Scribbles",
             Alma = "Alma",
-            Groundskeeper = "Groundskeeper"
+            Groundskeeper = "Groundskeeper",
+            Creak = "Creak"
         }
 
         -- GetDescendants() procura em TODO o workspace (pastas, salas, etc.)
