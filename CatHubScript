@@ -1992,38 +1992,48 @@ end)
 	end)
 
 		-- 11. Notify Entities com Nomes Personalizados
-	if settings.NotifyEntities then
-		pcall(function()
-			local customNames = {
-				RushMoving = "Rush",
-				AmbushMoving = "Ambush",
-				BackdoorRush = "Blitz",
-				BackdoorLookman = "Lookman",
-                DronesStampede =  "Drones Stampede",
-				SallyLingering = "Sally",
-				TellerRig = "Teller",
-                FigureRig = "Figure",
-                BashMoving = "Bash",
-                GiggleCeiling = "Giggle",
-                JeffTheKiller = "Jeff The Killer",
-                MonumentEntity = "Monument",
-                SurgeSpawn = "Surge"
-			}
+	 if settings.NotifyEntities then
+    pcall(function()
+        -- Tabela com todas as entidades válidas e seus nomes de exibição
+        local validEntities = {
+            RushMoving = "Rush",
+            AmbushMoving = "Ambush",
+            BackdoorRush = "Blitz",
+            BackdoorLookman = "Lookman",
+            DronesStampede = "Drones Stampede",
+            SallyLingering = "Sally",
+            TellerRig = "Teller",
+            FigureRig = "Figure",
+            BashMoving = "Bash",
+            GiggleCeiling = "Giggle",
+            JeffTheKiller = "Jeff The Killer",
+            MonumentEntity = "Monument",
+            SurgeSpawn = "Surge",
+            Eyes = "Eyes",
+            Halt = "Halt",
+            Glitch = "Glitch",
+            A60 = "A60",
+            A90 = "A90",
+            A120 = "A120",
+            Scribbles = "Scribbles",
+            Alma = "Alma",
+            Groundskeeper = "Groundskeeper"
+        }
 
-			for _, v in pairs(workspace:GetChildren()) do
-				local isStandardEntity = v:IsA("Model") and (v.Name == "RushMoving" or v.Name == "AmbushMoving" or v.Name == "Eyes" or v.Name == "Halt" or v.Name == "FigureRig" or v.Name == "Glitch" or v.Name == "A60" or v.Name == "A90" or v.Name == "A120" or v.Name == "BashMoving" or v.Name == "Scribbles" or v.Name == "DronesStampede" or v.Name == "BackdoorRush" or v.Name == "BackdoorLookman" or v.Name == "SallyLingering" or v.Name == "TellerRig" or v.Name == "Alma" or v.Name == "GiggleCeiling" or v.Name == "JeffTheKiller" or v.Name == "MonumentEntity" or v.Name == "Groundskeeper" or v.Name == "SurgeSpawn")
-
-				if isStandardEntity then
-					if not notifiedEntities[v] then
-						notifiedEntities[v] = true
-						local displayName = customNames[v.Name] or (v.Name:lower():find("figure") and "Figure" or v.Name)
-						ShowNotification("Entity Spawned: " .. displayName .. "!")
-					end
-				end
-			end
-		end)
-	end
-
+        -- GetDescendants() procura em TODO o workspace (pastas, salas, etc.)
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("Model") and not notifiedEntities[v] then
+                -- Verifica se o nome está na lista ou se contém "figure"
+                local displayName = validEntities[v.Name] or (v.Name:lower():find("figure") and "Figure")
+                
+                if displayName then
+                    notifiedEntities[v] = true
+                    ShowNotification("Entity Spawned: " .. displayName .. "!")
+                end
+            end
+        end
+    end)
+end
 
 	-- 12. Notify Items Corrigido (Baseado na estrutura exata do Item ESP)
 	if settings.NotifyItems then
