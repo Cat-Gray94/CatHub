@@ -1999,6 +1999,7 @@ end)
 				AmbushMoving = "Ambush",
 				BackdoorRush = "Blitz",
 				BackdoorLookman = "Lookman",
+                DronesStampede =  "Drones Stampede",
 				SallyLingering = "Sally",
 				TellerRig = "Teller",
                 FigureRig = "Figure",
