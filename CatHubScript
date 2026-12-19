@@ -54,7 +54,10 @@ _G.CatHubSettings = _G.CatHubSettings or {
 	BypassEyes = false,
 	PositionSpoof = false,
 	CrouchSpoof = false,
-	AutoCloset = false
+	AutoCloset = false,
+	AutoHeartbeatMinigame = false,
+	InstantPrompts = false,
+	CurrencyESP = false
 
 }
 
@@ -983,6 +986,35 @@ AddToggle(SecAutomation, "Auto Closet", "AutoCloset", function(state)
 	CatHubSettings.AutoCloset = state
 end)
 
+AddToggle(SecAutomation, "Auto Heartbeat Minigame", "AutoHeartbeatMinigame", function(state)
+	CatHubSettings.AutoHeartbeatMinigame = state
+end)
+
+AddToggle(SecAutomation, "Instant Prompts", "InstantPrompts", function(state)
+	CatHubSettings.InstantPrompts = state
+	-- Atualiza imediatamente todos os ProximityPrompts já existentes no mapa
+	pcall(function()
+		local currentRooms = workspace:FindFirstChild("CurrentRooms")
+		if currentRooms then
+			for _, obj in ipairs(currentRooms:GetDescendants()) do
+				if obj:IsA("ProximityPrompt") then
+					if state then
+						if obj:GetAttribute("HoldDuration_Old") == nil then
+							obj:SetAttribute("HoldDuration_Old", obj.HoldDuration)
+						end
+						obj.HoldDuration = 0
+					else
+						local old = obj:GetAttribute("HoldDuration_Old")
+						if old ~= nil then
+							obj.HoldDuration = old
+						end
+					end
+				end
+			end
+		end
+	end)
+end)
+
 -- ==================== CONTEÚDO: ABA EXPLOITS ====================
 local SecBypass = CreateSection(ExploitsPage, "Bypasses")
 AddToggle(SecBypass, "Bypass Screech", "BypassScreech", function(state)
@@ -1048,7 +1080,12 @@ AddToggle(SecEsp, "Light (Fullbright)", "LightEnabled", function(state)
 end)
 
 AddToggle(SecEsp, "Lever ESP", "LeverESP", function(state) CatHubSettings.LeverESP = state end)
+
 AddToggle(SecEsp, "Closet ESP", "ClosetESP", function(state) CatHubSettings.ClosetESP = state end)
+
+AddToggle(SecEsp, "ESP Golden", "CurrencyESP", function(state)
+	CatHubSettings.CurrencyESP = state
+end)
 
 
 -- ==================== FLOORS E AUTO FLOORS ====================
@@ -1885,6 +1922,8 @@ end)
     local rootPart = char and char:FindFirstChild("HumanoidRootPart")
 
     local validEntities = {
+		RushMoving = "Rush",
+		AmbushMoving = "Ambush",
         BackdoorRush = "Blitz",
         BackdoorLookman = "Lookman",
         DronesStampede = "Drones Stampede",
@@ -2154,6 +2193,19 @@ task.spawn(function()
     end
 end)
 
+-- ==================== INSTANT PROMPTS (NOVOS OBJETOS) ====================
+workspace.DescendantAdded:Connect(function(obj)
+	if obj:IsA("ProximityPrompt") then
+		local settings = _G.CatHubSettings or CatHubSettings
+		if settings and settings.InstantPrompts then
+			if obj:GetAttribute("HoldDuration_Old") == nil then
+				obj:SetAttribute("HoldDuration_Old", obj.HoldDuration)
+			end
+			obj.HoldDuration = 0
+		end
+	end
+end)
+
 -- ==================== AUTO INTERACT CORRIGIDO ====================
 task.spawn(function()
     while task.wait(0.2) do
@@ -2202,7 +2254,7 @@ task.spawn(function()
 
                             if not isJeffShop and obj:IsA("ProximityPrompt") then
                                 -- Evita interagir com armários (HidePrompt)
-                                if obj.Name ~= "HidePrompt" then
+                                if obj.Name ~= "HidePrompt" and obj.Name ~= "SeatPrompt" then
                                     local targetPart = obj.Parent:IsA("BasePart") and obj.Parent or obj.Parent:FindFirstChildWhichIsA("BasePart")
                                     if targetPart and (rootPart.Position - targetPart.Position).Magnitude < 12 then
                                         local promptName = obj.ObjectText:lower()
@@ -2383,6 +2435,23 @@ local function ToggleGuiAnimation()
 		)
 	end
 end
+
+-- ==================== AUTO HEARTBEAT MINIGAME ====================
+pcall(function()
+	if hookmetamethod and getnamecallmethod then
+		local oldNamecall
+		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+			local method = getnamecallmethod()
+			local settings = _G.CatHubSettings or CatHubSettings
+			if settings and settings.AutoHeartbeatMinigame and method == "FireServer" then
+				if self.Name == "ClutchHeartbeat" or self.Name == "HideMonster" then
+					return
+				end
+			end
+			return oldNamecall(self, ...)
+		end)
+	end
+end)
 
 ToggleButton.MouseButton1Click:Connect(ToggleGuiAnimation)
 
