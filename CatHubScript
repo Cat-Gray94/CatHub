@@ -1631,6 +1631,68 @@ end)
         end
     end)
 
+	-- ESP Golden (GoldPile e StardustPickup dentro de Assets)
+	pcall(function()
+		local currentRooms = workspace:FindFirstChild("CurrentRooms")
+		if currentRooms then
+			for _, room in ipairs(currentRooms:GetChildren()) do
+				local assets = room:FindFirstChild("Assets") or room
+				for _, obj in ipairs(assets:GetDescendants()) do
+					if obj.Name == "GoldPile" or obj.Name == "StardustPickup" then
+						local targetPart = obj:IsA("Model") and (obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart")) or (obj:IsA("BasePart") and obj or nil)
+						if targetPart then
+							if settings.CurrencyESP then
+								local labelText
+								local espColor
+								if obj.Name == "GoldPile" then
+									local val = obj:GetAttribute("GoldValue")
+									labelText = val and ("Gold Pile [" .. tostring(val) .. "]") or "Gold Pile"
+									espColor = Color3.fromRGB(255, 215, 0) -- Dourado
+								elseif obj.Name == "StardustPickup" then
+									labelText = "Stardust Pile"
+									espColor = Color3.fromRGB(255, 130, 255) -- Rosa/Roxo Stardust
+								end
+
+								if not obj:FindFirstChild("CatCurrencyHighlight") then
+									local hl = Instance.new("Highlight")
+									hl.Name = "CatCurrencyHighlight"
+									hl.FillColor = espColor
+									hl.FillTransparency = 0.5
+									hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+									hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+									hl.Adornee = obj
+									hl.Parent = obj
+								end
+								if not obj:FindFirstChild("CatCurrencyESP") then
+									local bg = Instance.new("BillboardGui")
+									bg.Name = "CatCurrencyESP"
+									bg.Size = UDim2.new(0, 120, 0, 40)
+									bg.AlwaysOnTop = true
+									bg.Adornee = targetPart
+									bg.Parent = obj
+
+									local lbl = Instance.new("TextLabel")
+									lbl.Size = UDim2.new(1, 0, 1, 0)
+									lbl.BackgroundTransparency = 1
+									lbl.Text = labelText
+									lbl.TextColor3 = espColor
+									lbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+									lbl.TextStrokeTransparency = 0
+									lbl.Font = Enum.Font.Code
+									lbl.TextSize = 12
+									lbl.Parent = bg
+								end
+							else
+								if obj:FindFirstChild("CatCurrencyHighlight") then obj.CatCurrencyHighlight:Destroy() end
+								if obj:FindFirstChild("CatCurrencyESP") then obj.CatCurrencyESP:Destroy() end
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
         -- 7. ESP Objective (Key e Moon Books da Sala 50 na estrutura exata)
     pcall(function()
         local currentRooms = workspace:FindFirstChild("CurrentRooms")
@@ -2439,17 +2501,18 @@ end
 -- ==================== AUTO HEARTBEAT MINIGAME ====================
 pcall(function()
 	if hookmetamethod and getnamecallmethod then
+		local wrap = newcclosure or function(f) return f end
 		local oldNamecall
-		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+		oldNamecall = hookmetamethod(game, "__namecall", wrap(function(self, ...)
 			local method = getnamecallmethod()
 			local settings = _G.CatHubSettings or CatHubSettings
-			if settings and settings.AutoHeartbeatMinigame and method == "FireServer" then
+			if settings and settings.AutoHeartbeatMinigame and method == "FireServer" and typeof(self) == "Instance" then
 				if self.Name == "ClutchHeartbeat" or self.Name == "HideMonster" then
 					return
 				end
 			end
 			return oldNamecall(self, ...)
-		end)
+		end))
 	end
 end)
 
